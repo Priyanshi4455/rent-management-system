@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Clean, modern, mobile-friendly Rent Management System with LocalStorage persistence, electricity meter calculation, WhatsApp billing, and printable receipts." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RentMate" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>RentMate — Home Rent Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+              <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 id="headerPropertyName">Home Residency</h1>
+            <p class="brand-sub">Rent &amp; Electricity Manager</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="desktop-nav" aria-label="Primary">
+          <button class="nav-tab active" data-view="monthly" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Monthly Bills
+          </button>
+          <button class="nav-tab" data-view="rooms" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg>
+            Rooms &amp; Tenants
+          </button>
+          <button class="nav-tab" data-view="settings" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            Settings
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button class="btn btn-ghost btn-sm install-header-btn hidden" id="headerInstallBtn" type="button" aria-label="Install RentMate App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Install</span>
+          </button>
+          <button class="rate-pill" id="headerRateBadge" type="button" title="Edit electricity rate in Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span id="headerRateValue">₹7/unit</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="headerAddRoomBtn" type="button" aria-label="Add Room">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add Room</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content container">
+      <!-- Demo Data Notice -->
+      <div class="demo-banner hidden" id="demoBanner" role="status">
+        <div class="demo-banner-text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Viewing sample data so you can explore right away. Edit freely or clear it anytime.</span>
+        </div>
+        <div class="demo-banner-actions">
+          <button class="btn btn-ghost btn-xs" id="clearDemoBtn" type="button">Clear Sample Data</button>
+          <button class="btn-icon btn-xs" id="dismissDemoBannerBtn" type="button" aria-label="Dismiss notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: MONTHLY BILLS & DASHBOARD -->
+      <section class="view active" id="view-monthly" aria-label="Monthly Rent Dashboard">
+        <!-- Month/Year Picker Row -->
+        <div class="toolbar-row">
+          <div class="month-picker">
+            <button class="btn-icon" id="prevMonthBtn" type="button" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="month-selects">
+              <select id="monthSelect" aria-label="Select Month"></select>
+              <select id="yearSelect" aria-label="Select Year"></select>
+            </div>
+            <button class="btn-icon" id="nextMonthBtn" type="button" aria-label="Next month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="jumpTodayBtn" type="button">This Month</button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+          <article class="summary-card card-expected">
+            <div class="summary-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-9"/></svg>
+            </div>
+            <div class="summary-body">
+              <span class="summary-label">Total Expected</span>
+              <strong class="summary-value" id="statExpected">₹0</strong>
+              <span class="summary-hint" id="statExpectedHint">Rent + Electricity</span>
+            </div>
+          </article>
+
+          <article class="summary-card card-collected">
+            <div class="summary-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="summary-body">
+              <span class="summary-label">Total Collected</span>
+              <strong class="summary-value" id="statCollected">₹0</strong>
+              <span class="summary-hint" id="statCollectedHint">0 rooms paid</span>
+            </div>
+          </article>
+
+          <article class="summary-card card-pending">
+            <div class="summary-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="summary-body">
+              <span class="summary-label">Total Pending</span>
+              <strong class="summary-value" id="statPending">₹0</strong>
+              <span class="summary-hint" id="statPendingHint">0 rooms unpaid</span>
+            </div>
+          </article>
+
+          <article class="summary-card card-occupied">
+            <div class="summary-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="summary-body">
+              <span class="summary-label">Rooms Occupied</span>
+              <strong class="summary-value" id="statOccupied">0 / 0</strong>
+              <span class="summary-hint" id="statOccupiedHint">0 vacant</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Collection Progress Bar -->
+        <div class="progress-card" id="collectionProgressCard">
+          <div class="progress-meta">
+            <span>Monthly Collection Progress</span>
+            <strong id="collectionPercentLabel">0% collected</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="collectionProgressBar">
+            <div class="progress-fill" id="collectionProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="filter-bar">
+          <div class="filter-chips" role="tablist" aria-label="Filter bills">
+            <button class="chip active" data-filter="all" type="button">All</button>
+            <button class="chip" data-filter="unpaid" type="button">Unpaid</button>
+            <button class="chip" data-filter="partial" type="button">Partial</button>
+            <button class="chip" data-filter="paid" type="button">Paid</button>
+            <button class="chip" data-filter="nobill" type="button">No Reading</button>
+            <button class="chip" data-filter="vacant" type="button">Vacant</button>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="monthlySearchInput" placeholder="Search room or tenant..." aria-label="Search rooms or tenants" />
+          </div>
+        </div>
+
+        <!-- Room Bill Cards Grid -->
+        <div class="cards-grid" id="monthlyCardsGrid"></div>
+      </section>
+
+      <!-- VIEW 2: ROOMS & TENANTS MANAGEMENT -->
+      <section class="view" id="view-rooms" aria-label="Rooms and Tenants Management">
+        <div class="section-header">
+          <div>
+            <h2>Rooms &amp; Tenants</h2>
+            <p class="section-subtitle">Manage rooms, customize monthly base rent, and update tenant details anytime.</p>
+          </div>
+          <button class="btn btn-primary" id="addRoomBtnMain" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add New Room
+          </button>
+        </div>
+
+        <div class="cards-grid" id="roomsGrid"></div>
+      </section>
+
+      <!-- VIEW 3: SETTINGS & DATA BACKUP -->
+      <section class="view" id="view-settings" aria-label="Settings and Backup">
+        <div class="section-header">
+          <div>
+            <h2>Settings &amp; Data Safety</h2>
+            <p class="section-subtitle">Configure electricity rate, property details for receipts, and backup your data.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Property & Electricity Settings -->
+          <form class="settings-card" id="settingsForm">
+            <div class="settings-card-head">
+              <div class="settings-icon teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div>
+                <h3>Electricity &amp; Property Settings</h3>
+                <p>Default rate applies to new bills. Existing bills keep their saved rate.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="settingElectricityRate">Electricity Rate (₹ per unit) *</label>
+                <div class="input-prefix">
+                  <span>₹</span>
+                  <input type="number" id="settingElectricityRate" min="0" step="0.25" required />
+                </div>
+                <small class="form-help">Default: ₹7 per unit</small>
+              </div>
+
+              <div class="form-group">
+                <label for="settingMessageLang">WhatsApp Message Language</label>
+                <select id="settingMessageLang">
+                  <option value="hinglish">Hindi / English (Hinglish)</option>
+                  <option value="english">English</option>
+                  <option value="hindi">हिंदी (Hindi)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="settingPropertyName">Property / Building Name</label>
+                <input type="text" id="settingPropertyName" placeholder="e.g., Home Residency" maxlength="60" />
+              </div>
+
+              <div class="form-group">
+                <label for="settingOwnerName">Owner Name (for receipts)</label>
+                <input type="text" id="settingOwnerName" placeholder="e.g., Rajesh Sharma" maxlength="60" />
+              </div>
+
+              <div class="form-group">
+                <label for="settingUpiId">UPI ID (optional, shown in bill)</label>
+                <input type="text" id="settingUpiId" placeholder="e.g., name@upi" maxlength="80" />
+              </div>
+
+              <div class="form-group">
+                <label for="settingPropertyAddress">Property Address (optional)</label>
+                <input type="text" id="settingPropertyAddress" placeholder="e.g., Sector 14, Jaipur" maxlength="120" />
+              </div>
+            </div>
+
+            <div class="settings-footer">
+              <button class="btn btn-primary" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                Save Settings
+              </button>
+            </div>
+          </form>
+
+          <!-- Install as Phone App (PWA) -->
+          <div class="settings-card install-app-card" id="installAppCard">
+            <div class="settings-card-head">
+              <img class="install-app-icon" src="icons/icon-192.png" alt="RentMate app icon" width="46" height="46" />
+              <div>
+                <h3>Install App on Phone (Offline)</h3>
+                <p id="installStatusText">Install RentMate on your home screen so it opens like a real mobile app and works even offline.</p>
+              </div>
+            </div>
+
+            <button class="btn btn-primary hidden" id="settingsInstallBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Install RentMate App
+            </button>
+
+            <div class="install-steps-grid" id="installInstructions">
+              <div class="install-step-box">
+                <strong>Android (Chrome)</strong>
+                <ol>
+                  <li>Open the app's HTTPS link in Chrome.</li>
+                  <li>Tap menu (<strong>⋮</strong>) → <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                </ol>
+              </div>
+              <div class="install-step-box">
+                <strong>iPhone (Safari)</strong>
+                <ol>
+                  <li>Open the app's HTTPS link in Safari.</li>
+                  <li>Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</li>
+                </ol>
+              </div>
+            </div>
+            <p class="install-note">Note: Each device keeps its own LocalStorage. To move data from laptop to phone, use <strong>Export JSON</strong> here and <strong>Import JSON</strong> on your phone.</p>
+          </div>
+
+          <!-- Data Backup & Restore -->
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <div class="settings-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div>
+                <h3>Backup &amp; Restore Data</h3>
+                <p>All data is stored locally on this device. Export regularly to keep a safe backup.</p>
+              </div>
+            </div>
+
+            <div class="storage-stats" id="storageStats"></div>
+
+            <div class="backup-actions">
+              <button class="backup-btn" id="exportJsonBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+                <div>
+                  <strong>Export Full Backup (JSON)</strong>
+                  <span>Rooms, tenants, bills &amp; settings</span>
+                </div>
+              </button>
+
+              <button class="backup-btn" id="exportCsvBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                <div>
+                  <strong>Export Rent Report (CSV)</strong>
+                  <span>Opens in Excel or Google Sheets</span>
+                </div>
+              </button>
+
+              <label class="backup-btn file-label" for="importJsonInput">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div>
+                  <strong>Import Backup (JSON)</strong>
+                  <span>Restore from a saved backup file</span>
+                </div>
+                <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+              </label>
+            </div>
+
+            <div class="danger-zone">
+              <div>
+                <strong>Reset / Sample Data</strong>
+                <p>Load sample rooms to test or wipe all records from this browser.</p>
+              </div>
+              <div class="danger-actions">
+                <button class="btn btn-ghost btn-sm" id="loadDemoBtn" type="button">Load Sample Data</button>
+                <button class="btn btn-danger-outline btn-sm" id="clearAllDataBtn" type="button">Clear All Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button class="mobile-nav-btn active" data-view="monthly" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Monthly</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="rooms" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg>
+        <span>Rooms</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT ROOM & TENANT -->
+  <div class="modal-backdrop hidden" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="roomModalTitle">Add Room</h3>
+        <button class="btn-icon" data-close-modal="roomModal" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="roomForm" class="modal-body">
+        <input type="hidden" id="roomId" />
+        <div class="form-section-title">Room Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="roomName">Room Name / Number *</label>
+            <input type="text" id="roomName" placeholder="e.g., Room 101" required maxlength="40" />
+          </div>
+          <div class="form-group">
+            <label for="roomFloor">Floor / Label</label>
+            <input type="text" id="roomFloor" placeholder="e.g., Ground Floor" maxlength="40" />
+          </div>
+          <div class="form-group full">
+            <label for="roomBaseRent">Monthly Base Rent (₹) *</label>
+            <div class="input-prefix">
+              <span>₹</span>
+              <input type="number" id="roomBaseRent" min="0" step="1" placeholder="e.g., 6500" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-title tenant-head">
+          <span>Tenant Details <small>(Leave blank if vacant)</small></span>
+          <button class="btn-link" id="vacateTenantBtn" type="button">Mark Vacant</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tenantName">Tenant Name</label>
+            <input type="text" id="tenantName" placeholder="e.g., Amit Kumar" maxlength="60" />
+          </div>
+          <div class="form-group">
+            <label for="tenantPhone">Phone Number (WhatsApp)</label>
+            <div class="input-prefix">
+              <span>+91</span>
+              <input type="tel" id="tenantPhone" placeholder="9876543210" maxlength="15" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tenantMoveInDate">Move-In Date (Kab se reh rahe hain)</label>
+            <input type="date" id="tenantMoveInDate" />
+          </div>
+          <div class="form-group">
+            <label for="tenantAddress">Permanent Address</label>
+            <textarea id="tenantAddress" rows="2" placeholder="Village / City, State" maxlength="200"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="roomModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="roomSubmitBtn">Save Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT MONTHLY BILL & METER READING -->
+  <div class="modal-backdrop hidden" id="billModal" role="dialog" aria-modal="true" aria-labelledby="billModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="billModalTitle">Monthly Bill</h3>
+          <p class="modal-subtitle" id="billModalSubtitle"></p>
+        </div>
+        <button class="btn-icon" data-close-modal="billModal" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="billForm" class="modal-body">
+        <input type="hidden" id="billRoomId" />
+        <input type="hidden" id="billMonthKey" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="billBaseRent">Base Room Rent (₹) *</label>
+            <div class="input-prefix">
+              <span>₹</span>
+              <input type="number" id="billBaseRent" min="0" step="1" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="billUnitRate">Electricity Rate (₹/unit) *</label>
+            <div class="input-prefix">
+              <span>₹</span>
+              <input type="number" id="billUnitRate" min="0" step="0.25" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-box">
+          <div class="meter-box-head">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Electricity (Bijli) Meter Reading
+            </span>
+            <small id="prevReadingHint"></small>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="billPrevReading">Previous Reading *</label>
+              <input type="number" id="billPrevReading" min="0" step="0.01" required inputmode="decimal" />
+            </div>
+            <div class="form-group">
+              <label for="billCurrReading">Current Reading *</label>
+              <input type="number" id="billCurrReading" min="0" step="0.01" required inputmode="decimal" placeholder="Enter reading" />
+            </div>
+          </div>
+          <div class="meter-warning hidden" id="meterWarning">
+            Current reading cannot be less than previous reading.
+          </div>
+        </div>
+
+        <!-- Live Calculation Preview -->
+        <div class="calc-summary">
+          <div class="calc-row">
+            <span>Base Room Rent</span>
+            <span id="calcBaseRent">₹0</span>
+          </div>
+          <div class="calc-row">
+            <span>Units Consumed <small id="calcUnitsFormula">(0 - 0)</small></span>
+            <span id="calcUnits">0 units</span>
+          </div>
+          <div class="calc-row">
+            <span>Electricity Bill <small id="calcElecFormula">(0 × ₹7)</small></span>
+            <span id="calcElecBill">₹0</span>
+          </div>
+          <div class="calc-row calc-total">
+            <span>Total Payable Amount</span>
+            <strong id="calcTotal">₹0</strong>
+          </div>
+        </div>
+
+        <!-- Payment Status Section -->
+        <div class="form-section-title payment-head">
+          <span>Payment Status</span>
+          <div class="preset-btns" role="group" aria-label="Quick payment presets">
+            <button type="button" class="preset-btn" data-preset="unpaid">All Unpaid</button>
+            <button type="button" class="preset-btn" data-preset="rent-only">Room Only</button>
+            <button type="button" class="preset-btn" data-preset="full">Full Paid</button>
+          </div>
+        </div>
+
+        <div class="split-payment-list">
+          <!-- Room Rent Payment -->
+          <div class="split-pay-card" id="rentPayCard">
+            <label class="split-pay-toggle">
+              <input type="checkbox" id="billRentPaid" />
+              <span class="split-pay-info">
+                <strong>Room Rent</strong>
+                <small id="billRentPayAmt">₹0</small>
+              </span>
+              <span class="mini-status" id="billRentStatusBadge">Unpaid</span>
+            </label>
+            <div class="split-pay-details hidden" id="rentPayDetails">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="billRentMode">Mode</label>
+                  <select id="billRentMode">
+                    <option value="UPI">UPI</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="billRentDate">Payment Date</label>
+                  <input type="date" id="billRentDate" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Electricity Payment -->
+          <div class="split-pay-card" id="elecPayCard">
+            <label class="split-pay-toggle">
+              <input type="checkbox" id="billElecPaid" />
+              <span class="split-pay-info">
+                <strong>Electricity (Light) Bill</strong>
+                <small id="billElecPayAmt">₹0</small>
+              </span>
+              <span class="mini-status" id="billElecStatusBadge">Unpaid</span>
+            </label>
+            <div class="split-pay-details hidden" id="elecPayDetails">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="billElecMode">Mode</label>
+                  <select id="billElecMode">
+                    <option value="UPI">UPI</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="billElecDate">Payment Date</label>
+                  <input type="date" id="billElecDate" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-summary-strip" id="billPaymentSummary">
+          <span>Paid: <strong id="billPaidTotal">₹0</strong></span>
+          <span>Pending: <strong id="billPendingTotal">₹0</strong></span>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-danger-outline btn-sm hidden" id="deleteBillBtn" type="button">Delete Bill</button>
+          <div class="footer-right">
+            <button class="btn btn-ghost" data-close-modal="billModal" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit" id="billSubmitBtn">Save Bill</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: QUICK MARK AS PAID -->
+  <div class="modal-backdrop hidden" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="payModalTitle">Record Payment</h3>
+          <p class="modal-subtitle" id="payModalSubtitle"></p>
+        </div>
+        <button class="btn-icon" data-close-modal="payModal" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="payForm" class="modal-body">
+        <input type="hidden" id="payRoomId" />
+        <input type="hidden" id="payMonthKey" />
+
+        <div class="pay-amount-banner">
+          <span>Amount Received</span>
+          <strong id="payAmountDisplay">₹0</strong>
+          <small id="payScopeHint"></small>
+        </div>
+
+        <div class="form-group">
+          <label>What did the tenant pay?</label>
+          <div class="pay-scope-list" id="payScopeOptions">
+            <label class="scope-option" id="scopeFullWrap">
+              <input type="radio" name="payScope" value="full" checked />
+              <span class="scope-text">
+                <strong>Full Bill (Room + Light)</strong>
+                <small id="scopeFullAmt">₹0</small>
+              </span>
+            </label>
+            <label class="scope-option" id="scopeRentWrap">
+              <input type="radio" name="payScope" value="rent" />
+              <span class="scope-text">
+                <strong>Room Rent Only</strong>
+                <small id="scopeRentAmt">₹0</small>
+              </span>
+            </label>
+            <label class="scope-option" id="scopeElecWrap">
+              <input type="radio" name="payScope" value="elec" />
+              <span class="scope-text">
+                <strong>Electricity (Light) Bill Only</strong>
+                <small id="scopeElecAmt">₹0</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Payment Mode</label>
+          <div class="mode-cards">
+            <label class="mode-option">
+              <input type="radio" name="payMode" value="UPI" checked />
+              <span>UPI</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="payMode" value="Cash" />
+              <span>Cash</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="payDate">Payment Date</label>
+          <input type="date" id="payDate" required />
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="payModal" type="button">Cancel</button>
+          <button class="btn btn-success" type="submit" id="paySubmitBtn">Confirm Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PRINTABLE RECEIPT -->
+  <div class="modal-backdrop hidden" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="modal modal-receipt">
+      <div class="modal-header no-print">
+        <h3 id="receiptModalTitle">Rent Receipt Preview</h3>
+        <div class="receipt-head-actions">
+          <button class="btn btn-primary btn-sm" id="printReceiptBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF
+          </button>
+          <button class="btn-icon" data-close-modal="receiptModal" type="button" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body receipt-body" id="receiptPrintArea">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: TENANT COMPLETE RECORD / HISTORY -->
+  <div class="modal-backdrop hidden" id="tenantHistoryModal" role="dialog" aria-modal="true" aria-labelledby="tenantHistoryTitle">
+    <div class="modal modal-history">
+      <div class="modal-header no-print">
+        <div>
+          <h3 id="tenantHistoryTitle">Tenant Complete Record</h3>
+          <p class="modal-subtitle" id="tenantHistorySubtitle"></p>
+        </div>
+        <div class="receipt-head-actions">
+          <button class="btn btn-ghost btn-sm" id="historyEditRoomBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Edit Tenant
+          </button>
+          <button class="btn-icon" data-close-modal="tenantHistoryModal" type="button" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body history-body" id="tenantHistoryContent">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="modal-footer history-footer no-print">
+        <button class="btn btn-ghost btn-sm" id="historyExportCsvBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+        <div class="footer-right">
+          <button class="btn btn-whatsapp btn-sm" id="historyWhatsAppBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+            Send Summary
+          </button>
+          <button class="btn btn-primary btn-sm" id="historyPrintBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Statement
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
